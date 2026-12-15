@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>자취밥상 - 있는 재료로 만드는 자취 요리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf9f4;
+    --surface: #ffffff;
+    --line: #f0e8de;
+    --ink: #3a302a;
+    --muted: #958a80;
+    --accent: #f0805a;
+    --accent-dark: #d9673f;
+    --accent-soft: #fff0e8;
+    --sage: #4f9a7d;
+    --sage-soft: #e8f5ef;
+    --warm: #fbf3e6;
+    --radius: 20px;
+    --shadow: 0 2px 10px rgba(120, 80, 40, 0.07);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, #fff6ec 0%, var(--bg) 280px);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    width: 100%;
+    max-width: 760px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── 헤더 ── */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mark {
+    width: 42px; height: 42px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    display: grid; place-items: center;
+    font-size: 22px;
+  }
+  header h1 { margin: 0; font-family: "Gowun Dodum", sans-serif; font-size: 20px; font-weight: 700; color: var(--accent-dark); }
+  header p { margin: 1px 0 0; font-size: 13px; color: var(--muted); }
+  .reset {
+    margin-left: auto;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .reset:hover { border-color: var(--ink); }
+
+  /* ── 대화창 ── */
+  #chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .row { display: flex; gap: 10px; align-items: flex-start; animation: fade .2s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+  .row.user { justify-content: flex-end; }
+  .avatar {
+    flex: none;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    display: grid; place-items: center;
+    font-size: 17px;
+    margin-top: 2px;
+  }
+  .bubble {
+    max-width: 80%;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    line-height: 1.65;
+    font-size: 15px;
+    white-space: pre-wrap;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .bot .bubble { background: var(--surface); box-shadow: var(--shadow); border-top-left-radius: 6px; }
+  .user .bubble { background: var(--accent); color: #fff; border-top-right-radius: 6px; }
+  .bubble.error { background: #fdf1ee; border-color: #f3d3c8; color: #a2442a; }
+
+  /* 셰프 답변 꾸미기 */
+  .menu-title { font-weight: 700; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; white-space: normal; }
+  .tag {
+    font-size: 12.5px;
+    color: #6b5d50;
+    background: var(--warm);
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+  .tag.shop { background: var(--sage-soft); color: var(--sage); }
+  .tag.tool { background: var(--accent-soft); color: var(--accent-dark); }
+  .menu-title { color: var(--accent-dark); }
+  .dish { display: inline-block; font-family: "Gowun Dodum", sans-serif; font-size: 19px; font-weight: 700; color: var(--accent-dark); margin-bottom: 2px; }
+  .section { display: inline-block; font-weight: 700; margin-top: 6px; }
+  .warn { display: inline-block; color: var(--accent-dark); }
+  .tip { display: inline-block; color: var(--sage); }
+  .provider { display: block; margin-top: 8px; font-size: 11px; color: #b3aba3; text-align: right; }
+
+  /* 메뉴 고르기 버튼 */
+  .picks { display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 0 40px; }
+  .pick {
+    border: 1.5px solid var(--accent);
+    background: var(--surface);
+    color: var(--accent-dark);
+    border-radius: 999px;
+    padding: 7px 15px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .pick:hover { background: var(--accent); color: #fff; }
+  .pick.again { border-color: var(--sage); color: var(--sage); }
+  .pick.again:hover { background: var(--sage); color: #fff; }
+
+  /* 처음 화면 예시 질문 */
+  .starters { display: flex; flex-direction: column; gap: 8px; margin-left: 40px; }
+  .starter {
+    text-align: left;
+    border: 1px solid transparent;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    border-radius: 16px;
+    padding: 11px 14px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    cursor: pointer;
+    max-width: 360px;
+  }
+  .starter:hover { border-color: var(--accent); }
+  .starter span { margin-right: 8px; color: var(--accent); font-size: 12.5px; font-weight: 700; }
+
+  /* 입력 중 점 3개 */
+  .typing { display: flex; gap: 4px; padding: 16px 18px; }
+  .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,100% { opacity: .25 } 50% { opacity: .9 } }
+
+  /* ── 하단 입력 영역 ── */
+  .panel {
+    padding: 12px 20px 16px;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .chips { display: flex; gap: 6px; overflow-x: auto; align-items: center; }
+  .chips::-webkit-scrollbar { height: 0; }
+  .chips-label { flex: none; width: 30px; font-size: 12px; color: var(--muted); }
+  .chip {
+    flex: none;
+    border: 1px solid transparent;
+    background: var(--warm);
+    color: #6b5d50;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .chip:hover { border-color: #ead9c4; }
+  .chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; }
+  .chips.cond .chip.on { border-color: var(--sage); background: var(--sage-soft); color: var(--sage); }
+  form {
+    display: flex;
+    gap: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 5px 5px 18px;
+    box-shadow: var(--shadow);
+    transition: border-color .15s;
+  }
+  form:focus-within { border-color: #f5b79f; }
+  #input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: transparent;
+  }
+  #input::placeholder { color: #b3aba3; }
+  #send {
+    flex: none;
+    width: 40px; height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: grid; place-items: center;
+    cursor: pointer;
+  }
+  #send:hover { background: var(--accent-dark); }
+  #send:disabled { background: #f6c6b4; cursor: default; }
+  .notice { text-align: center; font-size: 11.5px; color: #b3aba3; margin: 0; }
+
+  @media (max-width: 480px) {
+    header, #chat, .panel { padding-left: 14px; padding-right: 14px; }
+    .bubble { max-width: 88%; font-size: 14.5px; }
+    .picks, .starters { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="mark">🍚</div>
+    <div>
+      <h1>자취밥상</h1>
+      <p>있는 재료로 뚝딱, 설거지는 적게</p>
+    </div>
+    <button class="reset" id="reset" type="button">새 대화</button>
+  </header>
+
+  <main id="chat"></main>
+
+  <section class="panel">
+    <div class="chips" id="ingredients"><span class="chips-label">재료</span></div>
+    <div class="chips cond" id="conditions"><span class="chips-label">조건</span></div>
+    <form id="form">
+      <input id="input" type="text" autocomplete="off" maxlength="1000"
+             placeholder="가지고 있는 재료를 알려주세요">
+      <button id="send" type="submit" aria-label="보내기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 19V5M5 12l7-7 7 7"/>
+        </svg>
+      </button>
+    </form>
+    <p class="notice">AI가 만든 레시피예요 · 알레르기가 있다면 꼭 알려주세요</p>
+  </section>
+</div>
+
+<script>
+  const INGREDIENTS = ["계란", "양파", "밥", "김치", "두부", "감자", "참치캔", "라면", "햄", "치즈"];
+  const CONDITIONS = ["15분 이내", "전자레인지만", "설거지 적게", "안 맵게", "2인분"];
+  const WELCOME =
+    "안녕하세요, 자취밥상이에요 🍚\n" +
+    "냉장고에 남은 재료를 알려주시면 원룸 주방에서도 쉽게 해 먹을 수 있는 요리 3가지를 골라 드릴게요.\n" +
+    "알레르기나 못 먹는 재료가 있다면 함께 알려주세요.";
+  const STARTERS = [
+    "계란, 양파, 밥 있어요",
+    "김치랑 참치캔으로 15분 안에 만들 수 있는 거",
+    "전자레인지만 있어요. 두부랑 감자 있어요",
+  ];
+
+  const chat = document.getElementById("chat");
+  const form = document.getElementById("form");
+  const input = document.getElementById("input");
+  const send = document.getElementById("send");
+  let messages = [];   // 서버로 보내는 대화 기록 (user / assistant)
+  let busy = false;
+
+  // ── 재료·조건 버튼 ──
+  function makeChips(boxId, list) {
+    const box = document.getElementById(boxId);
+    list.forEach(label => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = label;
+      b.onclick = () => { b.classList.toggle("on"); syncInput(); input.focus(); };
+      box.appendChild(b);
+    });
+  }
+  makeChips("ingredients", INGREDIENTS);
+  makeChips("conditions", CONDITIONS);
+
+  // 눌린 버튼으로 입력창 문장을 만든다
+  function syncInput() {
+    const on = id => [...document.querySelectorAll(`#${id} .chip.on`)].map(b => b.textContent);
+    const ing = on("ingredients");
+    const cond = on("conditions");
+    let text = ing.length ? ing.join(", ") + " 있어요" : "";
+    if (cond.length) text += (text ? ". " : "") + "조건: " + cond.join(", ");
+    input.value = text;
+  }
+  function clearChips() {
+    document.querySelectorAll(".chip.on").forEach(b => b.classList.remove("on"));
+  }
+
+  // ── 셰프 답변을 보기 좋게 바꾸기 (HTML은 먼저 이스케이프) ──
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function formatAnswer(text) {
+    return text.replace(/\*\*/g, "")
+      .replace(/[ \t]+$/gm, "")
+      .replace(/([^\n])\s*(⏱)/g, "$1\n$2")   // ⏱ 정보가 메뉴 줄에 붙어 오면 다음 줄로 분리
+      .split("\n").map(raw => {
+        const line = escapeHtml(raw);
+        const t = raw.trim();
+        // ⏱ 15분 | ⭐ 쉬움 | 🛒 없음 → 태그
+        if (t.startsWith("⏱")) {
+          const tags = t.split("|").map(p => p.trim()).filter(Boolean)
+            .map(p => {
+              const kind = p.startsWith("🛒") ? " shop" : p.startsWith("🍳") ? " tool" : "";
+              return `<span class="tag${kind}">${escapeHtml(p)}</span>`;
+            });
+          return `<div class="tags">${tags.join("")}</div>`;
+        }
+        // 1. 메뉴 이름 - 설명 → 메뉴 이름 강조
+        const m = raw.match(/^(\s*\d+\.\s*)(.+?)(\s+-\s+.*)$/);
+        if (m) return `${escapeHtml(m[1])}<span class="menu-title">${escapeHtml(m[2])}</span>${escapeHtml(m[3])}`;
+        if (t.startsWith("🍽")) return `<span class="dish">${line}</span>`;
+        if (/^(📝|👩‍🍳|🧑‍🍳)/.test(t)) return `<span class="section">${line}</span>`;
+        if (t.startsWith("⚠️")) return `<span class="warn">${line}</span>`;
+        if (t.startsWith("💡")) return `<span class="tip">${line}</span>`;
+        return line;
+      }).join("\n")
+      // 태그 줄(div)은 스스로 줄을 차지하므로 앞뒤 줄바꿈을 지워 빈 줄이 생기지 않게 한다
+      .replace(/\n(<div class="tags">)/g, "$1").replace(/(<\/div>)\n/g, "$1");
+  }
+
+  // ── 말풍선 추가 ──
+  function addRow(role, html, extraClass = "") {
+    const row = document.createElement("div");
+    row.className = "row " + (role === "user" ? "user" : "bot");
+    if (role !== "user") row.innerHTML = `<div class="avatar">🍳</div>`;
+    const bubble = document.createElement("div");
+    bubble.className = "bubble " + extraClass;
+    bubble.innerHTML = html;
+    row.appendChild(bubble);
+    chat.appendChild(row);
+    chat.scrollTop = chat.scrollHeight;
+    return row;
+  }
+
+  // 메뉴 3개를 추천한 답(⏱ 정보가 2개 이상)이면 선택 버튼을 붙인다
+  function addPickButtons(answer) {
+    if ((answer.match(/⏱/g) || []).length < 2) return;
+    const box = document.createElement("div");
+    box.className = "picks";
+    [["1번 레시피", "1번 레시피 알려주세요"], ["2번 레시피", "2번 레시피 알려주세요"],
+     ["3번 레시피", "3번 레시피 알려주세요"], ["다른 메뉴 보기", "셋 다 별로예요. 다른 메뉴 3개 추천해 주세요"]]
+      .forEach(([label, msg], i) => {
+        const b = document.createElement("button");
+        b.className = "pick" + (i === 3 ? " again" : "");
+        b.textContent = label;
+        b.onclick = () => ask(msg);
+        box.appendChild(b);
+      });
+    chat.appendChild(box);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function showWelcome() {
+    chat.innerHTML = "";
+    addRow("bot", escapeHtml(WELCOME));
+    const box = document.createElement("div");
+    box.className = "starters";
+    STARTERS.forEach(text => {
+      const b = document.createElement("button");
+      b.className = "starter";
+      b.innerHTML = `<span>예시</span>${escapeHtml(text)}`;
+      b.onclick = () => ask(text);
+      box.appendChild(b);
+    });
+    chat.appendChild(box);
+  }
+
+  // ── 서버에 질문 보내기 ──
+  async function ask(text) {
+    text = text.trim();
+    if (!text || busy) return;
+    busy = true;
+    send.disabled = true;
+    document.querySelectorAll(".picks, .starters").forEach(p => p.remove());
+
+    addRow("user", escapeHtml(text));
+    messages.push({ role: "user", content: text });
+    input.value = "";
+    clearChips();
+
+    const typing = addRow("bot", "<span></span><span></span><span></span>", "typing");
+    try {
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages }),
+      });
+      const data = await res.json().catch(() => ({}));
+      typing.remove();
+      if (!res.ok || !data.answer) throw new Error(data.error || "답변을 가져오지 못했어요.");
+
+      messages.push({ role: "assistant", content: data.answer });
+      const by = data.provider === "gemini" ? "Gemini" : "Groq";
+      addRow("bot", formatAnswer(data.answer) + `<span class="provider">${by}</span>`);
+      addPickButtons(data.answer);
+    } catch (err) {
+      typing.remove();
+      messages.pop(); // 답을 못 받은 질문은 기록에서 뺀다
+      const msg = err instanceof TypeError ? "서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요." : err.message;
+      addRow("bot", escapeHtml(msg || "문제가 생겼어요."), "error");
+    } finally {
+      busy = false;
+      send.disabled = false;
+      input.focus();
+    }
+  }
+
+  form.addEventListener("submit", e => { e.preventDefault(); ask(input.value); });
+  document.getElementById("reset").onclick = () => {
+    if (busy) return;
+    messages = [];
+    clearChips();
+    input.value = "";
+    showWelcome();
+  };
+
+  showWelcome();
+  input.focus();
+</script>
+</body>
+</html>
