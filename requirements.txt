@@ -1,0 +1,4 @@
+# 내 코드가 import 하는 라이브러리만 적기
+groq
+google-genai
+python-dotenv

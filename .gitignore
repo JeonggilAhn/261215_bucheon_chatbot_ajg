@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# VS Code 개인 설정 (PC마다 경로가 다름)
+.vscode/
